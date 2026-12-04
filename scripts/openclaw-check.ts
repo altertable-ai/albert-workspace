@@ -190,6 +190,9 @@ function assertCreatedJob(spec: AlbertCronJob, job: ReturnType<typeof jobJson>) 
   if (job.schedule?.tz && job.schedule.tz !== spec.tz) {
     throw new Error(`${spec.name} did not keep --tz ${spec.tz}`);
   }
+  if (job.schedule?.expr && job.schedule.expr !== spec.schedule) {
+    throw new Error(`${spec.name} did not keep schedule ${spec.schedule}`);
+  }
   if (job.sessionTarget && job.sessionTarget !== spec.session) {
     throw new Error(`${spec.name} did not keep --session ${spec.session}`);
   }
@@ -212,8 +215,8 @@ export async function checkOpenClaw(root = ROOT): Promise<void> {
   const exampleText = await Bun.file(join(root, "openclaw/albert.config.example.json5")).text();
   requireExampleCitesPin(exampleText, pin);
   const jobs = albertCronJobs(DUMMY_SLACK);
-  if (jobs.length !== 2 || !jobs[0].noDeliver || !jobs[1].announce || jobs[1].channel !== "slack") {
-    throw new Error("scripts/openclaw-jobs.ts must define daily --no-deliver and weekly Slack announce jobs");
+  if (jobs.length !== 3 || !jobs[0].noDeliver || jobs.slice(1).some((job) => !job.announce || job.channel !== "slack")) {
+    throw new Error("scripts/openclaw-jobs.ts must define daily --no-deliver, weekly report and Dependabot Slack announce jobs");
   }
   const example = parseExampleConfig(exampleText);
   const work = mkdtempSync(join(tmpdir(), "albert-openclaw-"));
