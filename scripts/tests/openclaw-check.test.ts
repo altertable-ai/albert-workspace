@@ -61,4 +61,17 @@ describe("openclaw jobs", () => {
     expect(cronJobArgv(weekly, "create")).toEqual(expect.arrayContaining(["--announce", "--channel", "slack", "--to", "C0ALBERTCHECK"]));
     expect(findListedJob(parseCronList('{"jobs":[{"id":"1","name":"Albert daily full sync"}]}'), daily)?.id).toBe("1");
   });
+
+  test("schedules Dependabot fixes on Monday mornings in Paris", () => {
+    const jobs = albertCronJobs("C0ALBERTCHECK");
+    const security = jobs.find((job) => job.declarationKey === "albert.weekly-dependabot-fixes")!;
+    expect(security.schedule).toBe("0 9 * * 1");
+    expect(security.tz).toBe("Europe/Paris");
+    expect(security.session).toBe("isolated");
+    expect(cronJobArgv(security, "create")).toEqual(expect.arrayContaining([
+      "--announce", "--channel", "slack", "--to", "C0ALBERTCHECK",
+      "--declaration-key", "albert.weekly-dependabot-fixes",
+    ]));
+    expect(findListedJob([{ id: "security", declarationKey: security.declarationKey }], security)?.id).toBe("security");
+  });
 });

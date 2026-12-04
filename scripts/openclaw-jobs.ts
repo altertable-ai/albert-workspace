@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-/** Define and apply Albert's two OpenClaw cron jobs. */
+/** Define and apply Albert's OpenClaw cron jobs. */
 
 export const REPORT_SLACK_CHANNEL_ENV = "ALBERT_REPORT_SLACK_CHANNEL";
 
@@ -49,6 +49,19 @@ export function albertCronJobs(slackChannel: string): AlbertCronJob[] {
       channel: "slack",
       to: slackChannel,
       message: "Run skills/ops-report for the past seven days. Post once to this Slack channel.",
+    },
+    {
+      name: "Albert weekly Dependabot fixes",
+      declarationKey: "albert.weekly-dependabot-fixes",
+      schedule: "0 9 * * 1",
+      tz: "Europe/Paris",
+      session: "isolated",
+      timeoutSeconds: 7200,
+      announce: true,
+      channel: "slack",
+      to: slackChannel,
+      message:
+        "Check every repository in repositories.config.json for open Dependabot security alerts. Follow AGENTS.md, rules/safety.md and skills/ops-triage. Skip archived repositories. Read existing dependency PRs and saved maintenance state to avoid duplicate fixes. When private alerts are inaccessible, audit committed dependency lockfiles with the repository's tooling; do not report inaccessible alerts as absent. Fix confirmed vulnerable dependencies in focused fork PRs, run the repository's required verification, and inspect CI. Preserve compatible direct dependencies where possible. Do not enable Dependabot or change repository settings. Save unfinished work and access blockers in code/heartbeat-state.json. Post a concise summary of new fix PRs and actionable blockers to this channel; stay silent when nothing changed.",
     },
   ];
 }
